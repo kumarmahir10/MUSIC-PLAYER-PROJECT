@@ -1,0 +1,310 @@
+{
+  "happy": [
+    {
+      "title": "Happy",
+      "artist": "Pharrell Williams",
+      "url": "https://example.com/happy.mp3",
+      "genre": "Pop/Upbeat",
+      "emotion_tags": [
+        "joy",
+        "excitement",
+        "positive"
+      ],
+      "tempo": "fast",
+      "energy": "high",
+      "mood": "uplifting"
+    },
+    {
+      "title": "Walking on Sunshine",
+      "artist": "Katrina & The Waves",
+      "url": "https://example.com/walking.mp3",
+      "genre": "Pop/Upbeat",
+      "emotion_tags": [
+        "joy",
+        "energy",
+        "positive"
+      ],
+      "tempo": "fast",
+      "energy": "high",
+      "mood": "cheerful"
+    },
+    {
+      "title": "Good Vibrations",
+      "artist": "The Beach Boys",
+      "url": "https://example.com/goodvibrations.mp3",
+      "genre": "Pop/Rock",
+      "emotion_tags": [
+        "joy",
+        "positive",
+        "calm"
+      ],
+      "tempo": "medium",
+      "energy": "medium",
+      "mood": "peaceful"
+    }
+  ],
+  "sad": [
+    {
+      "title": "Mad World",
+      "artist": "Gary Jules",
+      "url": "https://example.com/madworld.mp3",
+      "genre": "Slow/Emotional",
+      "emotion_tags": [
+        "melancholy",
+        "reflection",
+        "calm"
+      ],
+      "tempo": "slow",
+      "energy": "low",
+      "mood": "contemplative"
+    },
+    {
+      "title": "Everybody Hurts",
+      "artist": "R.E.M.",
+      "url": "https://example.com/everybody.mp3",
+      "genre": "Alternative/Rock",
+      "emotion_tags": [
+        "sorrow",
+        "empathy",
+        "calm"
+      ],
+      "tempo": "slow",
+      "energy": "low",
+      "mood": "soothing"
+    },
+    {
+      "title": "Hallelujah",
+      "artist": "Jeff Buckley",
+      "url": "https://example.com/hallelujah.mp3",
+      "genre": "Folk/Rock",
+      "emotion_tags": [
+        "melancholy",
+        "beauty",
+        "calm"
+      ],
+      "tempo": "slow",
+      "energy": "low",
+      "mood": "spiritual"
+    }
+  ],
+  "angry": [
+    {
+      "title": "Break Stuff",
+      "artist": "Limp Bizkit",
+      "url": "https://example.com/breakstuff.mp3",
+      "genre": "Nu Metal",
+      "emotion_tags": [
+        "aggression",
+        "intensity",
+        "energy"
+      ],
+      "tempo": "fast",
+      "energy": "high",
+      "mood": "aggressive"
+    },
+    {
+      "title": "Killing in the Name",
+      "artist": "Rage Against the Machine",
+      "url": "https://example.com/killing.mp3",
+      "genre": "Rap Metal",
+      "emotion_tags": [
+        "aggression",
+        "power",
+        "intensity"
+      ],
+      "tempo": "fast",
+      "energy": "high",
+      "mood": "rebellious"
+    },
+    {
+      "title": "Bulls on Parade",
+      "artist": "Rage Against the Machine",
+      "url": "https://example.com/bulls.mp3",
+      "genre": "Rap Metal",
+      "emotion_tags": [
+        "aggression",
+        "energy",
+        "power"
+      ],
+      "tempo": "fast",
+      "energy": "high",
+      "mood": "intense"
+    }
+  ],
+  "neutral": [
+    {
+      "title": "Clocks",
+      "artist": "Coldplay",
+      "url": "https://example.com/clocks.mp3",
+      "genre": "Alternative/Pop",
+      "emotion_tags": [
+        "calm",
+        "balanced",
+        "ambient"
+      ],
+      "tempo": "medium",
+      "energy": "medium",
+      "mood": "contemplative"
+    },
+    {
+      "title": "Breathe",
+      "artist": "Pink Floyd",
+      "url": "https://example.com/breathe.mp3",
+      "genre": "Progressive Rock",
+      "emotion_tags": [
+        "calm",
+        "peaceful",
+        "ambient"
+      ],
+      "tempo": "slow",
+      "energy": "low",
+      "mood": "tranquil"
+    },
+    {
+      "title": "Weightless",
+      "artist": "Marconi Union",
+      "url": "https://example.com/weightless.mp3",
+      "genre": "Ambient",
+      "emotion_tags": [
+        "calm",
+        "peaceful",
+        "ambient"
+      ],
+      "tempo": "very_slow",
+      "energy": "very_low",
+      "mood": "relaxing"
+    }
+  ],
+  "surprised": [
+    {
+      "title": "Uprising",
+      "artist": "Muse",
+      "url": "https://example.com/uprising.mp3",
+      "genre": "Alternative Rock",
+      "emotion_tags": [
+        "dramatic",
+        "epic",
+        "intense"
+      ],
+      "tempo": "fast",
+      "energy": "high",
+      "mood": "dramatic"
+    },
+    {
+      "title": "Bohemian Rhapsody",
+      "artist": "Queen",
+      "url": "https://example.com/bohemian.mp3",
+      "genre": "Rock/Opera",
+      "emotion_tags": [
+        "dramatic",
+        "epic",
+        "unexpected"
+      ],
+      "tempo": "variable",
+      "energy": "variable",
+      "mood": "epic"
+    },
+    {
+      "title": "Stairway to Heaven",
+      "artist": "Led Zeppelin",
+      "url": "https://example.com/stairway.mp3",
+      "genre": "Rock",
+      "emotion_tags": [
+        "dramatic",
+        "epic",
+        "intense"
+      ],
+      "tempo": "variable",
+      "energy": "variable",
+      "mood": "majestic"
+    }
+  ],
+  "fearful": [
+    {
+      "title": "The Sound of Silence",
+      "artist": "Disturbed",
+      "url": "https://example.com/silence.mp3",
+      "genre": "Alternative Metal",
+      "emotion_tags": [
+        "dark",
+        "atmospheric",
+        "mysterious"
+      ],
+      "tempo": "slow",
+      "energy": "medium",
+      "mood": "haunting"
+    },
+    {
+      "title": "Creep",
+      "artist": "Radiohead",
+      "url": "https://example.com/creep.mp3",
+      "genre": "Alternative Rock",
+      "emotion_tags": [
+        "dark",
+        "mysterious",
+        "tension"
+      ],
+      "tempo": "slow",
+      "energy": "low",
+      "mood": "melancholic"
+    },
+    {
+      "title": "Black",
+      "artist": "Pearl Jam",
+      "url": "https://example.com/black.mp3",
+      "genre": "Grunge",
+      "emotion_tags": [
+        "dark",
+        "melancholy",
+        "tension"
+      ],
+      "tempo": "slow",
+      "energy": "low",
+      "mood": "sad"
+    }
+  ],
+  "disgusted": [
+    {
+      "title": "Smells Like Teen Spirit",
+      "artist": "Nirvana",
+      "url": "https://example.com/teen.mp3",
+      "genre": "Grunge",
+      "emotion_tags": [
+        "raw",
+        "gritty",
+        "alternative"
+      ],
+      "tempo": "medium",
+      "energy": "high",
+      "mood": "rebellious"
+    },
+    {
+      "title": "Basket Case",
+      "artist": "Green Day",
+      "url": "https://example.com/basket.mp3",
+      "genre": "Punk Rock",
+      "emotion_tags": [
+        "raw",
+        "edgy",
+        "energy"
+      ],
+      "tempo": "fast",
+      "energy": "high",
+      "mood": "angsty"
+    },
+    {
+      "title": "Lithium",
+      "artist": "Nirvana",
+      "url": "https://example.com/lithium.mp3",
+      "genre": "Grunge",
+      "emotion_tags": [
+        "raw",
+        "alternative",
+        "intense"
+      ],
+      "tempo": "medium",
+      "energy": "medium",
+      "mood": "raw"
+    }
+  ]
+}
