@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Emotion Analyzer — Audio / Video Mood Player</title>
+  <style>
+    :root{
+      --bg1:#0f172a; --bg2:#0b1220; --card:#0f1728; --accent:#60a5fa; --accent2:#34d399; --muted:#a3b1d6; --glass: rgba(255,255,255,0.04);
+    }
+    html,body{height:100%;margin:0;font-family:Inter,Segoe UI,Helvetica,Arial;background:linear-gradient(135deg,var(--bg1),var(--bg2));color:#e6eef8}
+    .wrap{max-width:1100px;margin:28px auto;padding:20px}
+    .panel{background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent), var(--card);border-radius:14px;padding:18px;box-shadow:0 8px 30px rgba(2,6,23,0.6);border:1px solid rgba(255,255,255,0.03)}
+    header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+    h1{margin:0;font-size:20px}
+    .subtitle{color:var(--muted);font-size:13px}
+
+    .tabs{display:flex;gap:10px;margin:16px 0}
+    .tab{padding:8px 14px;border-radius:999px;background:var(--glass);border:1px solid rgba(255,255,255,0.04);cursor:pointer;font-weight:600}
+    .tab.active{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#052e22;border:0}
+
+    .grid{display:grid;grid-template-columns:1fr 360px;gap:16px;align-items:start}
+    @media (max-width:980px){.grid{grid-template-columns:1fr}}
+
+    .section{padding:12px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));border:1px solid rgba(255,255,255,0.02)}
+    .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    button{background:#5774ae;color:var(--muted);border:1px solid rgba(255,255,255,0.03);padding:10px 14px;border-radius:10px;cursor:pointer}
+    button.primary{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#03241b;border:0}
+    button.warn{background:linear-gradient(90deg,#fb7185,#f97316);color:#2b0509}
+    input[type=file]{color:var(--muted)}
+
+    .status{display:flex;gap:8px;align-items:center}
+    .dot{width:10px;height:10px;border-radius:50%}
+    .dot.ok{background:#34d399;box-shadow:0 0 0 6px rgba(52,211,153,0.08)}
+    .dot.warn{background:#fbbf24;box-shadow:0 0 0 6px rgba(251,191,36,0.06)}
+    .dot.err{background:#fb7185;box-shadow:0 0 0 6px rgba(251,113,133,0.06)}
+
+    .result-box{margin-top:14px;padding:12px;border-radius:10px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.02)}
+    .result-title{font-weight:700;margin:0 0 6px 0}
+    .result-p{margin:0;color:var(--muted)}
+
+    video{border-radius:10px;background:#000;display:block}
+    audio{width:100%;margin-top:8px}
+
+    .hint{font-size:13px;color:var(--muted);margin-top:8px}
+    .small{font-size:12px;color:var(--muted)}
+
+    .warning-box{background:rgba(255,255,255,0.03);padding:10px;border-radius:8px;margin-bottom:12px;border:1px solid rgba(255,255,255,0.02)}
+    a.link{color:var(--accent);text-decoration:underline}
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div style="display:flex;gap:12px;align-items:center;margin-bottom:10px">
+      <div class="panel" style="flex:1;padding:12px;display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <h1>🎵 Emotion Analyzer — Audio & Video</h1>
+          <div class="subtitle">Detect mood from voice or face and play a matching song. Works best on HTTPS (or localhost).</div>
+        </div>
+        <div style="text-align:right">
+          <div class="small">API Base</div>
+          <input id="apiBase" type="text" value="http://127.0.0.1:8000" style="width:240px;padding:6px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#e6eef8">
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="tabs">
+        <div class="tab active" data-tab="audioTab">Audio (Record)</div>
+        <div class="tab" data-tab="uploadTab">Upload File</div>
+        <div class="tab" data-tab="videoTab">Video (Webcam)</div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <!-- Audio Record Section -->
+          <div id="audioTab" class="section">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div class="status"><div id="micDot" class="dot warn"></div><div id="micStatus" style="margin-left:6px;color:var(--muted)">Microphone: Unknown</div></div>
+              <div class="small">Recording: <b>10s</b></div>
+            </div>
+
+            <div style="margin-top:12px" class="controls">
+              <button id="btnReqMic">Request Microphone</button>
+              <button id="btnStart" class="primary" disabled>Start Recording</button>
+              <button id="btnStop" class="warn" disabled>Stop</button>
+              <div id="countdown" class="small">00:10</div>
+            </div>
+
+            <div class="result-box" id="audioResultBox">
+              <div class="result-title">Audio Result</div>
+              <div class="result-p" id="audioResult">No recording yet.</div>
+              <audio id="audioPlayer" controls></audio>
+            </div>
+            <div class="hint">If the browser denies the microphone, click <b>Request Microphone</b> and allow access. If running on HTTP, use <b>localhost</b> or serve via HTTPS.</div>
+          </div>
+
+          <!-- Upload Section -->
+          <div id="uploadTab" class="section" style="margin-top:14px;display:none">
+            <div class="small">Upload a WAV/MP3/FLAC file (server reads common formats)</div>
+            <div style="margin-top:10px" class="controls">
+              <input id="fileInput" type="file" accept="audio/*">
+              <button id="btnUpload" class="primary">Upload & Detect</button>
+            </div>
+            <div class="result-box">
+              <div class="result-title">Upload Result</div>
+              <div class="result-p" id="uploadResult">No upload yet.</div>
+              <audio id="uploadPlayer" controls></audio>
+            </div>
+          </div>
+
+          <!-- Video Section -->
+          <div id="videoTab" class="section" style="margin-top:14px;display:none">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div class="status"><div id="camDot" class="dot warn"></div><div id="camStatus" style="margin-left:6px;color:var(--muted)">Camera: Unknown</div></div>
+              <div class="small">Capture a frame and send to /predict_face</div>
+            </div>
+
+            <div style="margin-top:10px;display:flex;gap:10px;align-items:flex-start">
+              <video id="videoEl" width="360" height="270" autoplay muted playsinline></video>
+              <div style="flex:1">
+                <div style="display:flex;gap:8px;margin-bottom:8px">
+                  <button id="btnReqCam">Request Camera</button>
+                  <button id="btnCapture" class="primary" disabled>Capture & Detect</button>
+                  <button id="btnStopCam">Stop Camera</button>
+                </div>
+                <div class="result-box">
+                  <div class="result-title">Video Result</div>
+                  <div class="result-p" id="videoResult">No capture yet.</div>
+                </div>
+              </div>
+            </div>
+            <div class="hint">If the browser blocks camera, allow permission or try opening on HTTPS / localhost.</div>
+          </div>
+        </div>
+
+        <!-- Right column: unified panel for API info and global result -->
+        <div>
+          <div class="section">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <div>
+                <div style="font-weight:700">API & Playback</div>
+                <div class="small">Use your backend's base URL above. Endpoints expected: <code>/predict</code> (audio) and <code>/predict_face</code> (image)</div>
+              </div>
+              <div style="text-align:right">
+                <div class="small">Latency: <span id="latency">-</span></div>
+                <div class="small">Autoplay: <span id="autoplayAllowed">unknown</span></div>
+              </div>
+            </div>
+
+            <div style="margin-top:10px">
+              <div class="result-title">Latest Result</div>
+              <div class="result-p" id="globalResult">No results yet.</div>
+              
+              <div id="emotionDetails" style="margin-top:12px;display:none">
+                <div style="display:flex;gap:12px;align-items:center;margin-bottom:8px">
+                  <div id="emotionIcon" style="font-size:24px">😊</div>
+                  <div>
+                    <div id="emotionLabel" style="font-weight:600;color:#e6eef8;font-size:16px">Happy</div>
+                    <div id="emotionConfidence" style="font-size:12px;color:var(--accent)">Confidence: 85%</div>
+                  </div>
+                </div>
+              </div>
+              
+              <div id="songRecommendations" style="margin-top:12px;display:none">
+                <div class="result-title" style="font-size:14px;margin-bottom:8px">🎵 Song Recommendations</div>
+                <div id="recommendationsList" style="font-size:13px;color:var(--muted)"></div>
+                <div id="alternativesList" style="margin-top:8px;font-size:12px;color:var(--accent);display:none"></div>
+              </div>
+              <audio id="globalPlayer" controls style="margin-top:12px"></audio>
+            </div>
+
+            <div style="margin-top:12px">
+              <button id="testApiBtn" class="small" style="padding:6px 10px;font-size:11px;background:var(--glass);border:1px solid rgba(255,255,255,0.04);color:var(--muted);cursor:pointer">Test API Connection</button>
+              <div id="apiTestResult" style="margin-top:8px;font-size:11px;color:var(--muted)"></div>
+            </div>
+
+            <div id="processingIndicator" style="margin-top:12px;display:none">
+              <div style="display:flex;align-items:center;gap:8px;color:var(--accent)">
+                <div style="width:16px;height:16px;border:2px solid var(--accent);border-top:2px solid transparent;border-radius:50%;animation:spin 1s linear infinite"></div>
+                <span style="font-size:12px">Processing emotion detection...</span>
+              </div>
+            </div>
+
+            <div style="margin-top:12px" class="warning-box" id="secureWarning" hidden>
+              <strong>Permission blocked:</strong> getUserMedia requires a secure context (HTTPS) in many browsers. If you're not on <b>https://</b>, try running the page from <b>http://localhost</b> or serve via HTTPS. You may also need to explicitly <b>allow</b> microphone/camera access in your browser.
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ====== Helpers and state ======
+    const apiBaseInput = document.getElementById('apiBase');
+    function apiBase(){ return (apiBaseInput.value || '').replace(/\/$/,''); }
+
+    const tabs = document.querySelectorAll('.tab');
+    tabs.forEach(t=> t.addEventListener('click', ()=> switchTab(t.dataset.tab)));
+    function switchTab(tab){
+      document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+      document.querySelectorAll('[id$="Tab"]').forEach(x=>x.style.display='none');
+      document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+      document.getElementById(tab).style.display='block';
+      // Stop any active streams when switching
+      if(tab!=='videoTab') stopCamera();
+    }
+
+    // ===== Security check =====
+    const secureWarning = document.getElementById('secureWarning');
+    if(!window.isSecureContext && !location.hostname.startsWith('localhost')){
+      secureWarning.hidden = false;
+      secureWarning.innerHTML += '<div class="small">(Not secure — some browsers block access over HTTP.)</div>';
+    }
+
+    // ===== Microphone (recording using WebAudio -> WAV encoder) =====
+    let audioCtx, micSource, scriptNode, micStream;
+    let recording = false; let buffers = []; let sampleRate = 16000; let recTimer, timeLeft=10;
+    const micDot = document.getElementById('micDot'); const micStatus = document.getElementById('micStatus');
+    const btnReqMic = document.getElementById('btnReqMic');
+    const btnStart = document.getElementById('btnStart');
+    const btnStop = document.getElementById('btnStop');
+    const countdown = document.getElementById('countdown');
+
+    async function checkMicPermission(){
+      try{
+        if(navigator.permissions){
+          const p = await navigator.permissions.query({name:'microphone'});
+          updateMicStatus(p.state);
+          p.onchange = ()=> updateMicStatus(p.state);
+        }else{
+          // Unknown support
+          updateMicStatus('prompt');
+        }
+      }catch(e){ updateMicStatus('prompt'); }
+    }
+    function updateMicStatus(state){
+      micStatus.textContent = 'Microphone: ' + state;
+      micDot.className = 'dot ' + (state==='granted' ? 'ok' : state==='denied' ? 'err' : 'warn');
+      btnStart.disabled = !(state==='granted');
+    }
+
+    btnReqMic.addEventListener('click', async ()=>{
+      try{
+        const s = await navigator.mediaDevices.getUserMedia({audio:true});
+        // Immediately stop tracks — just requesting permission
+        s.getTracks().forEach(t=>t.stop());
+        updateMicStatus('granted');
+      }catch(err){
+        console.error('Mic permission error',err);
+        updateMicStatus('denied');
+        alert('Microphone permission denied. Please allow microphone access in your browser settings.');
+      }
+    });
+
+    btnStart.addEventListener('click', startRecordingRaw);
+    btnStop.addEventListener('click', ()=> stopRecording(false));
+
+    async function startRecordingRaw(){
+      try{
+        btnStart.disabled = true; btnStop.disabled = false; timeLeft=10; countdown.textContent='00:10';
+        buffers = [];
+        
+        // Clear previous results
+        clearDisplay();
+        
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        sampleRate = audioCtx.sampleRate || 48000;
+        micStream = await navigator.mediaDevices.getUserMedia({audio:true});
+        micSource = audioCtx.createMediaStreamSource(micStream);
+        scriptNode = audioCtx.createScriptProcessor(4096,1,1);
+        scriptNode.onaudioprocess = (e)=>{ if(!recording) return; const data = e.inputBuffer.getChannelData(0); buffers.push(new Float32Array(data)); };
+        micSource.connect(scriptNode); scriptNode.connect(audioCtx.destination);
+        recording = true;
+        // countdown
+        recTimer = setInterval(()=>{ timeLeft--; countdown.textContent = '00:' + String(timeLeft).padStart(2,'0'); if(timeLeft<=0) stopRecording(true); },1000);
+      }catch(err){ console.error(err); alert('Unable to access microphone. Check permissions and secure context.'); btnStart.disabled=false; btnStop.disabled=true; }
+    }
+
+    async function stopRecording(auto){
+      if(!recording) return;
+      recording = false; clearInterval(recTimer);
+      btnStop.disabled = true; btnStart.disabled = false;
+      // disconnect
+      try{ scriptNode.disconnect(); micSource.disconnect(); }catch(_){}
+      try{ micStream.getTracks().forEach(t=>t.stop()); }catch(_){}
+      // Encode WAV
+      const wavBlob = encodeWAV(buffers, sampleRate);
+      // preview
+      const url = URL.createObjectURL(wavBlob); document.getElementById('audioPlayer').src = url;
+      // send
+      await sendAudio(wavBlob, 'audioResult', true);
+    }
+
+    // ===== Upload handler =====
+    document.getElementById('btnUpload').addEventListener('click', async ()=>{
+      const f = document.getElementById('fileInput').files[0]; if(!f) return alert('Choose file');
+      
+      // Clear previous results
+      clearDisplay();
+      
+      document.getElementById('uploadPlayer').src = URL.createObjectURL(f);
+      await sendAudio(f, 'uploadResult', true);
+    });
+
+    // ===== Camera handling =====
+    const camDot = document.getElementById('camDot'); const camStatus = document.getElementById('camStatus');
+    const videoEl = document.getElementById('videoEl'); let camStream=null;
+    const btnReqCam = document.getElementById('btnReqCam'); const btnCapture = document.getElementById('btnCapture'); const btnStopCam = document.getElementById('btnStopCam');
+
+    btnReqCam.addEventListener('click', async ()=>{
+      try{
+        const s = await navigator.mediaDevices.getUserMedia({video:true});
+        s.getTracks().forEach(t=>t.stop()); camStatus.textContent='Camera: granted'; camDot.className='dot ok'; btnCapture.disabled=false; videoEl.srcObject = null;
+      }catch(err){ console.error(err); camStatus.textContent='Camera: denied'; camDot.className='dot err'; alert('Camera permission denied. Please allow camera access.'); }
+    });
+
+    btnStopCam.addEventListener('click', ()=> stopCamera());
+
+    async function startCamera(){
+      try{
+        camStream = await navigator.mediaDevices.getUserMedia({video:true});
+        videoEl.srcObject = camStream; camStatus.textContent='Camera: streaming'; camDot.className='dot ok'; btnCapture.disabled=false;
+      }catch(err){ console.error('startCamera',err); camStatus.textContent='Camera: denied'; camDot.className='dot err'; alert('Cannot start camera. Check permissions and secure context.'); }
+    }
+
+    function stopCamera(){
+      if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream=null; videoEl.srcObject=null; camStatus.textContent='Camera: stopped'; camDot.className='dot warn'; btnCapture.disabled=true; }
+    }
+
+    document.getElementById('btnCapture').addEventListener('click', async ()=>{
+      if(!videoEl.videoWidth) return alert('Camera not ready');
+      
+      // Clear previous results
+      clearDisplay();
+      
+      const canvas = document.createElement('canvas'); canvas.width=videoEl.videoWidth; canvas.height=videoEl.videoHeight;
+      const ctx = canvas.getContext('2d'); ctx.drawImage(videoEl,0,0);
+      canvas.toBlob(async (blob)=>{
+        await sendImage(blob, 'videoResult');
+      }, 'image/jpeg', 0.9);
+    });
+
+    // Start camera when user switches to video tab
+    document.querySelector('[data-tab="videoTab"]').addEventListener('click', ()=> startCamera());
+
+    // ===== Send helpers =====
+    async function sendAudio(fileOrBlob, resultElementId, setGlobal){
+      const url = apiBase() + '/predict';
+      const fd = new FormData(); fd.append('file', fileOrBlob, 'clip.wav');
+      const t0 = performance.now();
+      
+      // Show processing indicator
+      document.getElementById('processingIndicator').style.display = 'block';
+      
+      try{
+        const res = await fetch(url, {method:'POST', body: fd});
+        const data = await res.json(); 
+        const t1 = performance.now(); 
+        document.getElementById('latency').textContent = Math.round(t1-t0) + ' ms';
+        
+        // update UI
+        const display = document.getElementById(resultElementId);
+        display.textContent = `Emotion: ${data.emotion || data.prediction || data.label || 'unknown'}  —  Confidence: ${Math.round((data.confidence||data.score||0)*100)}%`;
+        
+        // global
+        if(setGlobal){ 
+          document.getElementById('globalResult').textContent = display.textContent; 
+          displaySongRecommendations(data);
+        }
+      }catch(err){ 
+        console.error('sendAudio error',err); 
+        document.getElementById(resultElementId).textContent = 'Error contacting API: ' + err.message; 
+      } finally {
+        // Hide processing indicator
+        document.getElementById('processingIndicator').style.display = 'none';
+      }
+    }
+
+    async function sendImage(blob, resultElementId){
+      const url = apiBase() + '/predict_face';
+      const fd = new FormData(); fd.append('file', blob, 'frame.jpg');
+      
+      // Show processing indicator
+      document.getElementById('processingIndicator').style.display = 'block';
+      
+      try{
+        const t0 = performance.now(); 
+        const res = await fetch(url, {method:'POST', body: fd}); 
+        const data = await res.json(); 
+        const t1=performance.now(); 
+        document.getElementById('latency').textContent = Math.round(t1-t0)+' ms';
+        
+        document.getElementById(resultElementId).textContent = `Emotion: ${data.emotion||data.prediction||data.label||'unknown'} — Confidence: ${Math.round((data.confidence||data.score||0)*100)}%`;
+        
+        // Display song recommendations for face detection too
+        displaySongRecommendations(data);
+      }catch(err){ 
+        console.error('sendImage error',err); 
+        document.getElementById(resultElementId).textContent = 'Error contacting API: ' + err.message; 
+      } finally {
+        // Hide processing indicator
+        document.getElementById('processingIndicator').style.display = 'none';
+      }
+    }
+
+    // ===== Clear Display Function =====
+    function clearDisplay() {
+      document.getElementById('emotionDetails').style.display = 'none';
+      document.getElementById('songRecommendations').style.display = 'none';
+      document.getElementById('globalResult').textContent = 'No results yet.';
+      document.getElementById('globalPlayer').src = '';
+    }
+
+    // ===== Song Recommendations Display =====
+    function displaySongRecommendations(data) {
+      const recommendationsDiv = document.getElementById('songRecommendations');
+      const recommendationsList = document.getElementById('recommendationsList');
+      const alternativesList = document.getElementById('alternativesList');
+      const emotionDetailsDiv = document.getElementById('emotionDetails');
+      const emotionIcon = document.getElementById('emotionIcon');
+      const emotionLabel = document.getElementById('emotionLabel');
+      const emotionConfidence = document.getElementById('emotionConfidence');
+      
+      if (!data.recommendations || !data.recommendations.songs) {
+        recommendationsDiv.style.display = 'none';
+        emotionDetailsDiv.style.display = 'none';
+        return;
+      }
+      
+      // Show emotion details
+      emotionDetailsDiv.style.display = 'block';
+      
+      // Update emotion display
+      const emotion = data.emotion || 'Unknown';
+      const confidence = Math.round((data.confidence || 0) * 100);
+      
+      // Set emotion icon based on detected emotion
+      const emotionIcons = {
+        'happy': '😊',
+        'sad': '😢',
+        'angry': '😠',
+        'neutral': '😐',
+        'surprised': '😲',
+        'fearful': '😨',
+        'disgusted': '🤢'
+      };
+      
+      emotionIcon.textContent = emotionIcons[emotion.toLowerCase()] || '😊';
+      emotionLabel.textContent = emotion.charAt(0).toUpperCase() + emotion.slice(1);
+      emotionConfidence.textContent = `Confidence: ${confidence}%`;
+      
+      // Show recommendations section
+      recommendationsDiv.style.display = 'block';
+      
+      // Display main recommendations
+      const songs = data.recommendations.songs;
+      let recommendationsHtml = '';
+      
+      songs.forEach((song, index) => {
+        recommendationsHtml += `
+          <div style="margin-bottom:8px;padding:8px;background:rgba(255,255,255,0.02);border-radius:6px;border:1px solid rgba(255,255,255,0.02)">
+            <div style="font-weight:600;color:#e6eef8">${song.title}</div>
+            <div style="font-size:12px;color:var(--muted)">by ${song.artist}</div>
+            <div style="font-size:11px;color:var(--accent);margin-top:4px">${song.genre} • ${song.mood || 'N/A'}</div>
+            ${song.url && song.url !== 'https://example.com/happy.mp3' ? 
+              `<button onclick="playSong('${song.url}')" style="margin-top:6px;padding:4px 8px;font-size:11px;background:var(--accent);color:#052e22;border:none;border-radius:4px;cursor:pointer">Play</button>` : 
+              '<div style="font-size:11px;color:var(--muted);margin-top:4px;font-style:italic">Sample song (no actual audio)</div>'
+            }
+          </div>
+        `;
+      });
+      
+      recommendationsList.innerHTML = recommendationsHtml;
+      
+      // Display alternatives if available
+      if (data.recommendations.alternatives && data.recommendations.alternatives.length > 0) {
+        alternativesList.style.display = 'block';
+        let alternativesHtml = '<div style="font-size:11px;margin-bottom:4px">Alternative suggestions:</div>';
+        
+        data.recommendations.alternatives.forEach(song => {
+          alternativesHtml += `
+            <div style="font-size:11px;color:var(--muted);margin-left:8px">• ${song.title} by ${song.artist}</div>
+          `;
+        });
+        
+        alternativesList.innerHTML = alternativesHtml;
+      } else {
+        alternativesList.style.display = 'none';
+      }
+      
+      // Try to play first song if available
+      if (songs[0] && songs[0].url && songs[0].url !== 'https://example.com/happy.mp3') {
+        playSong(songs[0].url);
+      }
+    }
+
+    // ===== Playback helper =====
+    async function playSong(url){
+      if(!url) return;
+      const player = document.getElementById('globalPlayer'); player.src = url;
+      try{ await player.play(); document.getElementById('autoplayAllowed').textContent = 'yes'; }
+      catch(e){ document.getElementById('autoplayAllowed').textContent = 'blocked — click play'; }
+    }
+
+    // ===== WAV encoder (Float32[] -> 16-bit PCM WAV) =====
+    function encodeWAV(buffers, sr){
+      // merge buffers
+      let total = 0; for(const b of buffers) total += b.length;
+      const data = new Float32Array(total); let offset=0; for(const b of buffers){ data.set(b, offset); offset += b.length; }
+      // resample if needed to 16000 for server stability
+      const targetRate = 16000;
+      let resampled = data;
+      if(sr !== targetRate){ resampled = resampleBuffer(data, sr, targetRate); sr = targetRate; }
+      // 16-bit PCM
+      const view = new DataView(new ArrayBuffer(44 + resampled.length * 2));
+      /* RIFF header */ writeString(view,0,'RIFF'); view.setUint32(4,36 + resampled.length*2,true); writeString(view,8,'WAVE'); writeString(view,12,'fmt ');
+      view.setUint32(16,16,true); view.setUint16(20,1,true); view.setUint16(22,1,true); view.setUint32(24,sr,true); view.setUint32(28,sr*2,true); view.setUint16(32,2,true); view.setUint16(34,16,true);
+      writeString(view,36,'data'); view.setUint32(40,resampled.length*2,true);
+      // write samples
+      let idx=44; for(let i=0;i<resampled.length;i++){ let s = Math.max(-1,Math.min(1,resampled[i])); view.setInt16(idx, s<0 ? s*0x8000 : s*0x7FFF, true); idx+=2; }
+      return new Blob([view],{type:'audio/wav'});
+    }
+    function writeString(view, offset, str){ for(let i=0;i<str.length;i++){ view.setUint8(offset+i, str.charCodeAt(i)); } }
+
+    // simple linear resampler
+    function resampleBuffer(buffer, srcRate, dstRate){
+      const srcLength = buffer.length; const dstLength = Math.round(srcLength * dstRate / srcRate);
+      const resampled = new Float32Array(dstLength);
+      for(let i=0;i<dstLength;i++){ const t = i * (srcLength/dstLength); const i1 = Math.floor(t); const i2 = Math.min(i1+1, srcLength-1); const frac = t - i1; resampled[i] = buffer[i1]*(1-frac) + buffer[i2]*frac; }
+      return resampled;
+    }
+
+    // ===== API Test Function =====
+    async function testApiConnection() {
+      const testResult = document.getElementById('apiTestResult');
+      const testBtn = document.getElementById('testApiBtn');
+      
+      testBtn.disabled = true;
+      testBtn.textContent = 'Testing...';
+      testResult.textContent = 'Testing API connection...';
+      
+      try {
+        // Test health endpoint
+        const healthRes = await fetch(apiBase() + '/health');
+        const healthData = await healthRes.json();
+        
+        // Test emotions endpoint
+        const emotionsRes = await fetch(apiBase() + '/emotions');
+        const emotionsData = await emotionsRes.json();
+        
+        if (healthRes.ok && emotionsRes.ok) {
+          testResult.innerHTML = `
+            ✅ API Connected Successfully<br>
+            <span style="color:var(--accent)">Health: ${healthData.status}</span><br>
+            <span style="color:var(--accent)">Emotions: ${emotionsData.supported_emotions.length} categories</span>
+          `;
+          testResult.style.color = '#34d399';
+        } else {
+          throw new Error('API endpoints not responding correctly');
+        }
+      } catch (err) {
+        testResult.innerHTML = `
+          ❌ API Connection Failed<br>
+          <span style="color:#fb7185">Error: ${err.message}</span><br>
+          <span style="font-size:10px">Make sure the backend is running on ${apiBase()}</span>
+        `;
+        testResult.style.color = '#fb7185';
+      } finally {
+        testBtn.disabled = false;
+        testBtn.textContent = 'Test API Connection';
+      }
+    }
+
+    // ===== Initialization =====
+    (function init(){
+      checkMicPermission();
+      // camera initial state
+      camStatus.textContent='Camera: unknown'; camDot.className='dot warn'; btnCapture.disabled=true;
+      // autoplay check: try to play muted audio to detect policy
+      const test = document.getElementById('globalPlayer'); test.src = '';
+      document.getElementById('autoplayAllowed').textContent = 'unknown';
+      
+      // Add API test button event listener
+      document.getElementById('testApiBtn').addEventListener('click', testApiConnection);
+    })();
+
+    // Clean up before unload
+    window.addEventListener('beforeunload', ()=>{ try{ stopCamera(); if(micStream) micStream.getTracks().forEach(t=>t.stop()); }catch(_){} });
+
+  </script>
+</body>
+</html>
